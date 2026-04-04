@@ -3,518 +3,324 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Number Theory Visualizer</title>
+  <title>Number Theory</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
 
-  <!-- ===== NAVBAR ===== -->
-  <nav class="navbar" id="navbar">
-    <div class="nav-container">
-      <a href="#hero" class="nav-logo">
-        <span class="logo-icon">∑</span>
-        <span>NumTheory</span>
-      </a>
-      <button class="hamburger" id="hamburger" aria-label="Toggle menu">
-        <span></span><span></span><span></span>
-      </button>
-      <ul class="nav-links" id="nav-links">
-        <li><a href="#primes" class="nav-link">01 Primes</a></li>
-        <li><a href="#gcd" class="nav-link">02 GCD &amp; LCM</a></li>
-        <li><a href="#modular" class="nav-link">03 Modular</a></li>
-        <li><a href="#summary" class="nav-link nav-cta">Summary</a></li>
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <span class="nav-brand">Number Theory</span>
+      <ul class="nav-links">
+        <li><a href="#divisibility">Divisibility</a></li>
+        <li><a href="#base-expansion">Base Expansion</a></li>
+        <li><a href="#primes">Prime Numbers</a></li>
       </ul>
     </div>
   </nav>
 
-  <!-- ===== HERO ===== -->
-  <section class="hero" id="hero">
-    <div class="hero-bg-grid"></div>
-    <div class="hero-content">
-      <div class="hero-badge">Discrete Mathematics · Number Theory</div>
-      <h1 class="hero-title">
-        Number Theory<br />
-        <span class="gradient-text">Visualizer</span>
-      </h1>
-      <p class="hero-desc">
-        Explore the beauty of integers through interactive visualizations. From
-        prime sieves to modular clocks — understand the foundations of modern
-        cryptography and algorithms.
-      </p>
-      <div class="hero-stats">
-        <div class="stat-card">
-          <div class="stat-num">∞</div>
-          <div class="stat-label">Prime Numbers</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-num">O(n log log n)</div>
-          <div class="stat-label">Sieve Complexity</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-num">a<sup>p-1</sup>≡1</div>
-          <div class="stat-label">Fermat's Theorem</div>
-        </div>
-      </div>
-      <div class="hero-actions">
-        <a href="#primes" class="btn btn-primary">Start Exploring</a>
-        <a href="#overview" class="btn btn-outline">View Overview</a>
-      </div>
-    </div>
-    <div class="hero-visual">
-      <div class="floating-numbers">
-        <span style="--d:0s;--x:10%;--y:20%">2</span>
-        <span style="--d:0.5s;--x:75%;--y:10%">3</span>
-        <span style="--d:1s;--x:40%;--y:65%">5</span>
-        <span style="--d:1.5s;--x:85%;--y:55%">7</span>
-        <span style="--d:0.3s;--x:20%;--y:80%">11</span>
-        <span style="--d:0.8s;--x:60%;--y:85%">13</span>
-        <span style="--d:1.2s;--x:5%;--y:50%">17</span>
-        <span style="--d:1.8s;--x:90%;--y:30%">19</span>
-        <span style="--d:0.6s;--x:50%;--y:35%">23</span>
-        <span style="--d:2s;--x:30%;--y:45%">29</span>
-      </div>
-    </div>
-  </section>
+  <main>
 
-  <!-- ===== OVERVIEW ===== -->
-  <section class="section overview-section" id="overview">
-    <div class="container">
-      <div class="section-header">
-        <h2 class="section-title">What We'll Explore</h2>
-        <p class="section-subtitle">Three fundamental pillars of number theory brought to life</p>
-      </div>
-      <div class="overview-grid">
-        <div class="overview-card">
-          <div class="overview-icon" style="background: linear-gradient(135deg,#dbeafe,#ede9fe)">🔢</div>
-          <h3>Prime Numbers</h3>
-          <p>Discover how the Sieve of Eratosthenes efficiently finds all primes up to any limit, and decompose any integer into its prime factors.</p>
-          <a href="#primes" class="card-link">Explore Primes →</a>
-        </div>
-        <div class="overview-card">
-          <div class="overview-icon" style="background: linear-gradient(135deg,#dcfce7,#dbeafe)">⚙️</div>
-          <h3>GCD &amp; LCM</h3>
-          <p>Walk through the Euclidean algorithm step by step, visualize the greatest common divisor, and compute the least common multiple.</p>
-          <a href="#gcd" class="card-link">Explore GCD →</a>
-        </div>
-        <div class="overview-card">
-          <div class="overview-icon" style="background: linear-gradient(135deg,#fef3c7,#fce7f3)">🕐</div>
-          <h3>Modular Arithmetic</h3>
-          <p>See arithmetic "wrap around" on an interactive clock, perform modular operations, and verify Fermat's Little Theorem with any prime.</p>
-          <a href="#modular" class="card-link">Explore Modular →</a>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="container">
+        <h1>Number Theory</h1>
+        <p>An interactive guide to divisibility, base expansion, and prime numbers.</p>
+        <div class="hero-links">
+          <a href="#divisibility" class="btn">Divisibility</a>
+          <a href="#base-expansion" class="btn">Base Expansion</a>
+          <a href="#primes" class="btn">Prime Numbers</a>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- ===== SECTION 01: PRIMES ===== -->
-  <section class="section topic-section" id="primes">
-    <div class="container">
-      <div class="section-label">
-        <span class="section-number">01</span>
-        <div>
-          <h2 class="section-title">Prime Numbers</h2>
-          <p class="section-subtitle">Sieve of Eratosthenes &amp; Prime Factorization</p>
+    <!-- ===== SECTION 1: DIVISIBILITY ===== -->
+    <section class="section" id="divisibility">
+      <div class="container">
+        <div class="section-heading">
+          <span class="section-num">01</span>
+          <h2>Divisibility</h2>
         </div>
-      </div>
 
-      <!-- Theory Card -->
-      <div class="card theory-card">
-        <h3 class="card-title">Theory</h3>
-        <div class="theory-grid">
-          <div>
-            <p class="theory-text">A <strong>prime number</strong> is a natural number greater than 1 that has no positive divisors other than 1 and itself.</p>
-            <div class="formula-box">
-              <strong>Definition:</strong> p is prime ⟺ p &gt; 1 and (d | p ⟹ d = 1 or d = p)
-            </div>
+        <!-- Theory -->
+        <div class="card theory-card">
+          <h3>Definition</h3>
+          <p>
+            We say that <strong>a divides b</strong> (written <strong>a | b</strong>) if there exists an integer k such that
+            <strong>b = k × a</strong>. In other words, dividing b by a leaves no remainder.
+          </p>
+          <div class="formula-box">
+            a | b &nbsp;⟺&nbsp; b mod a = 0
           </div>
-          <div>
-            <div class="formula-box">
-              <strong>Sieve Complexity:</strong> O(n log log n)
-            </div>
-            <div class="theorem-box" style="margin-top:1rem">
-              <strong>Fundamental Theorem of Arithmetic:</strong><br />
-              Every integer n &gt; 1 can be uniquely expressed as:<br />
-              <code>n = p₁^a₁ · p₂^a₂ · … · pₖ^aₖ</code><br />
-              where p₁ &lt; p₂ &lt; … &lt; pₖ are primes and aᵢ ≥ 1.
-            </div>
-          </div>
-        </div>
-      </div>
+          <p style="margin-top:0.75rem">
+            <strong>Example:</strong> 4 | 20 because 20 = 5 × 4. &nbsp; But 6 ∤ 25 because 25 = 4 × 6 + 1 (remainder 1).
+          </p>
 
-      <!-- Sieve Visualizer -->
-      <div class="card">
-        <h3 class="card-title">Sieve of Eratosthenes</h3>
-        <div class="controls-row">
-          <div class="control-group">
-            <label for="sieve-limit">Find primes up to:</label>
-            <input type="number" id="sieve-limit" min="10" max="200" value="50" class="input-field" />
-          </div>
-          <div class="control-group">
-            <label for="sieve-speed">Animation speed:</label>
-            <div class="slider-row">
-              <span class="slider-label">Slow</span>
-              <input type="range" id="sieve-speed" min="1" max="10" value="5" class="slider" />
-              <span class="slider-label">Fast</span>
-            </div>
-          </div>
-          <div class="btn-group">
-            <button class="btn btn-primary" id="sieve-run">▶ Run</button>
-            <button class="btn btn-secondary" id="sieve-step">Step →</button>
-            <button class="btn btn-outline" id="sieve-reset">↺ Reset</button>
-          </div>
+          <h3 style="margin-top:1.25rem">Divisibility Rules</h3>
+          <table class="info-table">
+            <thead>
+              <tr><th>Divisor</th><th>Rule</th><th>Example</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>2</td><td>Last digit is even (0, 2, 4, 6, 8)</td><td>128 — last digit 8 ✓</td></tr>
+              <tr><td>3</td><td>Sum of digits is divisible by 3</td><td>126 — 1+2+6 = 9 ✓</td></tr>
+              <tr><td>4</td><td>Last two digits divisible by 4</td><td>312 — 12 ÷ 4 = 3 ✓</td></tr>
+              <tr><td>5</td><td>Last digit is 0 or 5</td><td>135 — last digit 5 ✓</td></tr>
+              <tr><td>6</td><td>Divisible by both 2 and 3</td><td>114 — even &amp; digit-sum 6 ✓</td></tr>
+              <tr><td>9</td><td>Sum of digits is divisible by 9</td><td>729 — 7+2+9 = 18 ✓</td></tr>
+              <tr><td>10</td><td>Last digit is 0</td><td>340 — last digit 0 ✓</td></tr>
+            </tbody>
+          </table>
         </div>
-        <div class="sieve-legend">
-          <span class="legend-item"><span class="legend-dot prime"></span>Prime</span>
-          <span class="legend-item"><span class="legend-dot composite"></span>Composite</span>
-          <span class="legend-item"><span class="legend-dot current"></span>Current</span>
-          <span class="legend-item"><span class="legend-dot default"></span>Unchecked</span>
-        </div>
-        <div class="sieve-grid" id="sieve-grid"></div>
-        <div class="primes-found" id="primes-found"></div>
-      </div>
 
-      <!-- Prime Factorization -->
-      <div class="card">
-        <h3 class="card-title">Prime Factorization</h3>
-        <div class="controls-row">
-          <div class="control-group">
-            <label for="factor-input">Enter a number:</label>
-            <input type="number" id="factor-input" min="2" max="10000" value="360" class="input-field" />
-          </div>
-          <button class="btn btn-primary" id="factor-btn">Factorize</button>
-        </div>
-        <div class="factorization-result" id="factorization-result"></div>
-      </div>
-
-      <!-- Adv / Disadv -->
-      <div class="card adv-card">
-        <h3 class="card-title">Advantages &amp; Disadvantages of Sieve of Eratosthenes</h3>
-        <div class="adv-grid">
-          <div class="adv-col adv">
-            <h4>✓ Advantages</h4>
-            <ul>
-              <li>Very efficient for finding all primes up to a limit</li>
-              <li>Simple and easy to implement</li>
-              <li>O(n log log n) time — near-linear</li>
-              <li>Can be parallelized for large n</li>
-              <li>Foundational in cryptography and CS</li>
-            </ul>
-          </div>
-          <div class="adv-col disadv">
-            <h4>✗ Disadvantages</h4>
-            <ul>
-              <li>Requires O(n) memory to store the boolean array</li>
-              <li>Not efficient for checking a single large prime</li>
-              <li>Not suitable for extremely large n (billions)</li>
-              <li>Cache-inefficient for very large sieves</li>
-              <li>Harder to extend for arithmetic progressions</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== SECTION 02: GCD & LCM ===== -->
-  <section class="section topic-section alt-section" id="gcd">
-    <div class="container">
-      <div class="section-label">
-        <span class="section-number">02</span>
-        <div>
-          <h2 class="section-title">GCD &amp; LCM</h2>
-          <p class="section-subtitle">Euclidean Algorithm — Step by Step</p>
-        </div>
-      </div>
-
-      <!-- Theory Card -->
-      <div class="card theory-card">
-        <h3 class="card-title">Theory</h3>
-        <div class="theory-grid">
-          <div>
-            <p class="theory-text">The <strong>Greatest Common Divisor</strong> (GCD) of two integers is the largest integer that divides both of them.</p>
-            <div class="formula-box">
-              <strong>Euclidean Algorithm:</strong><br />
-              gcd(a, b) = gcd(b, a mod b)<br />
-              gcd(a, 0) = a
-            </div>
-          </div>
-          <div>
-            <div class="formula-box">
-              <strong>LCM Formula:</strong><br />
-              lcm(a, b) = (a × b) / gcd(a, b)
-            </div>
-            <div class="theorem-box" style="margin-top:1rem">
-              <strong>Bézout's Identity:</strong><br />
-              For integers a, b (not both zero):<br />
-              <code>∃ x, y ∈ ℤ : ax + by = gcd(a, b)</code>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Step-by-step Calculator -->
-      <div class="card">
-        <h3 class="card-title">Euclidean Algorithm Calculator</h3>
-        <div class="controls-row">
-          <div class="control-group">
-            <label for="gcd-a">Number a:</label>
-            <input type="number" id="gcd-a" min="1" max="100000" value="48" class="input-field" />
-          </div>
-          <div class="control-group">
-            <label for="gcd-b">Number b:</label>
-            <input type="number" id="gcd-b" min="1" max="100000" value="18" class="input-field" />
-          </div>
-          <div class="btn-group">
-            <button class="btn btn-primary" id="gcd-calc">Calculate</button>
-            <button class="btn btn-secondary" id="gcd-animate">▶ Animate Steps</button>
-          </div>
-        </div>
-        <div id="gcd-steps-container" class="gcd-steps-container"></div>
-        <div id="gcd-result" class="result-display"></div>
-        <!-- Bar Visualization -->
-        <div id="gcd-bar-vis" class="gcd-bar-vis" style="display:none">
-          <h4 class="vis-title">Visual Representation</h4>
-          <div class="bar-labels">
-            <span id="bar-label-a">a</span>
-            <span id="bar-label-b">b</span>
-            <span id="bar-label-gcd">gcd</span>
-          </div>
-          <div class="bar-track">
-            <div class="bar-row">
-              <span class="bar-name">a</span>
-              <div class="bar-outer">
-                <div class="bar-fill bar-a" id="bar-fill-a"></div>
-                <div class="bar-gcd-overlay" id="bar-gcd-a"></div>
-              </div>
-            </div>
-            <div class="bar-row">
-              <span class="bar-name">b</span>
-              <div class="bar-outer">
-                <div class="bar-fill bar-b" id="bar-fill-b"></div>
-                <div class="bar-gcd-overlay" id="bar-gcd-b"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Adv / Disadv -->
-      <div class="card adv-card">
-        <h3 class="card-title">Advantages &amp; Disadvantages of Euclidean Algorithm</h3>
-        <div class="adv-grid">
-          <div class="adv-col adv">
-            <h4>✓ Advantages</h4>
-            <ul>
-              <li>O(log min(a,b)) — extremely fast</li>
-              <li>Works for arbitrarily large integers</li>
-              <li>Simple recursive or iterative implementation</li>
-              <li>Basis of Extended Euclidean and RSA</li>
-              <li>No need for prime factorization</li>
-            </ul>
-          </div>
-          <div class="adv-col disadv">
-            <h4>✗ Disadvantages</h4>
-            <ul>
-              <li>Only computes GCD of two numbers at once</li>
-              <li>Doesn't directly reveal prime factors</li>
-              <li>Modular operation can be slow for hardware</li>
-              <li>Extended version harder to understand</li>
-              <li>Not parallelizable easily</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== SECTION 03: MODULAR ARITHMETIC ===== -->
-  <section class="section topic-section" id="modular">
-    <div class="container">
-      <div class="section-label">
-        <span class="section-number">03</span>
-        <div>
-          <h2 class="section-title">Modular Arithmetic</h2>
-          <p class="section-subtitle">Clock Visualization &amp; Fermat's Little Theorem</p>
-        </div>
-      </div>
-
-      <!-- Theory Card -->
-      <div class="card theory-card">
-        <h3 class="card-title">Theory</h3>
-        <div class="theory-grid">
-          <div>
-            <p class="theory-text"><strong>Modular arithmetic</strong> is a system where numbers "wrap around" after reaching a certain value (the modulus).</p>
-            <div class="formula-box">
-              <strong>Congruence:</strong> a ≡ b (mod n) ⟺ n | (a − b)<br /><br />
-              <strong>Operations:</strong><br />
-              (a + b) mod n = ((a mod n) + (b mod n)) mod n<br />
-              (a × b) mod n = ((a mod n) × (b mod n)) mod n
-            </div>
-          </div>
-          <div>
-            <div class="theorem-box">
-              <strong>Fermat's Little Theorem:</strong><br />
-              If p is prime and gcd(a, p) = 1, then:<br />
-              <code>a<sup>p−1</sup> ≡ 1 (mod p)</code><br /><br />
-              Equivalently: <code>a<sup>p</sup> ≡ a (mod p)</code><br /><br />
-              Used in: primality testing, RSA encryption, modular inverses.
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Clock Visualizer -->
-      <div class="card">
-        <h3 class="card-title">Modular Clock Visualizer</h3>
-        <div class="clock-layout">
-          <div class="clock-controls">
+        <!-- Divisors Finder -->
+        <div class="card">
+          <h3>Find All Divisors</h3>
+          <p>Enter any positive integer to see every number that divides it evenly.</p>
+          <div class="controls-row">
             <div class="control-group">
-              <label for="clock-n">Modulus n (2–24):</label>
-              <input type="number" id="clock-n" min="2" max="24" value="12" class="input-field" />
+              <label for="div-num">Number:</label>
+              <input type="number" id="div-num" value="24" min="1" max="10000" class="input-field" />
+            </div>
+            <button class="btn" id="div-find-btn">Find Divisors</button>
+          </div>
+          <div id="div-result"></div>
+        </div>
+
+        <!-- Divisibility Checker -->
+        <div class="card">
+          <h3>Check: Does a | b ?</h3>
+          <p>Enter two numbers to check if a divides b, and see why.</p>
+          <div class="controls-row">
+            <div class="control-group">
+              <label for="div-a">a:</label>
+              <input type="number" id="div-a" value="6" min="1" class="input-field input-sm" />
             </div>
             <div class="control-group">
-              <label for="clock-a">Value a:</label>
-              <input type="number" id="clock-a" min="0" max="999" value="17" class="input-field" />
+              <label for="div-b">b:</label>
+              <input type="number" id="div-b" value="48" min="1" class="input-field input-sm" />
             </div>
-            <button class="btn btn-primary" id="clock-draw">Draw Clock</button>
-            <div id="clock-result-text" class="clock-result-text"></div>
+            <button class="btn" id="div-check-btn">Check</button>
           </div>
-          <div class="clock-canvas-wrap">
-            <canvas id="mod-clock" width="300" height="300"></canvas>
-          </div>
+          <div id="div-check-result"></div>
         </div>
-      </div>
 
-      <!-- Operations Calculator -->
-      <div class="card">
-        <h3 class="card-title">Modular Operations Calculator</h3>
-        <div class="controls-row">
-          <div class="control-group">
-            <label for="mod-a">a:</label>
-            <input type="number" id="mod-a" value="7" class="input-field input-sm" />
-          </div>
-          <div class="control-group">
-            <label for="mod-b">b:</label>
-            <input type="number" id="mod-b" value="5" class="input-field input-sm" />
-          </div>
-          <div class="control-group">
-            <label for="mod-n">mod n:</label>
-            <input type="number" id="mod-n" min="2" value="12" class="input-field input-sm" />
-          </div>
-          <button class="btn btn-primary" id="mod-calc">Calculate</button>
-        </div>
-        <div id="mod-results" class="mod-results"></div>
       </div>
+    </section>
 
-      <!-- Fermat's Little Theorem Demo -->
-      <div class="card">
-        <h3 class="card-title">Fermat's Little Theorem Demo</h3>
-        <div class="controls-row">
-          <div class="control-group">
-            <label for="fermat-a">Base a:</label>
-            <input type="number" id="fermat-a" min="2" value="3" class="input-field input-sm" />
-          </div>
-          <div class="control-group">
-            <label for="fermat-p">Prime p:</label>
-            <input type="number" id="fermat-p" min="2" value="7" class="input-field input-sm" />
-          </div>
-          <button class="btn btn-primary" id="fermat-btn">Verify</button>
+    <!-- ===== SECTION 2: BASE EXPANSION ===== -->
+    <section class="section alt-section" id="base-expansion">
+      <div class="container">
+        <div class="section-heading">
+          <span class="section-num">02</span>
+          <h2>Base Expansion</h2>
         </div>
-        <div id="fermat-result" class="fermat-result"></div>
-      </div>
 
-      <!-- Adv / Disadv -->
-      <div class="card adv-card">
-        <h3 class="card-title">Advantages &amp; Disadvantages of Modular Arithmetic</h3>
-        <div class="adv-grid">
-          <div class="adv-col adv">
-            <h4>✓ Advantages</h4>
-            <ul>
-              <li>Prevents integer overflow in large computations</li>
-              <li>Foundation of modern cryptography (RSA, AES)</li>
-              <li>Enables fast primality testing</li>
-              <li>Cyclic structure simplifies many proofs</li>
-              <li>Used in hashing and checksums</li>
-            </ul>
+        <!-- Theory -->
+        <div class="card theory-card">
+          <h3>What Is a Number Base?</h3>
+          <p>
+            A <strong>number base</strong> (or radix) determines how many digits are used and what each digit's position means.
+            In base b, each digit position represents a power of b.
+          </p>
+          <div class="formula-box">
+            (d<sub>n</sub> d<sub>n-1</sub> ... d<sub>1</sub> d<sub>0</sub>)<sub>b</sub>
+            &nbsp;=&nbsp;
+            d<sub>n</sub>×b<sup>n</sup> + d<sub>n-1</sub>×b<sup>n-1</sup> + ... + d<sub>1</sub>×b<sup>1</sup> + d<sub>0</sub>×b<sup>0</sup>
           </div>
-          <div class="adv-col disadv">
-            <h4>✗ Disadvantages</h4>
-            <ul>
-              <li>Not all inverses exist (only when gcd(a,n)=1)</li>
-              <li>Subtraction can yield negative results — needs adjustment</li>
-              <li>Division is non-trivial (requires modular inverse)</li>
-              <li>Harder to reason about for non-mathematicians</li>
-              <li>Fermat's theorem only valid for prime moduli</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
+          <p style="margin-top:0.75rem"><strong>Example:</strong> 101<sub>(2)</sub> = 1×2² + 0×2¹ + 1×2⁰ = 4 + 0 + 1 = 5</p>
 
-  <!-- ===== SUMMARY ===== -->
-  <section class="section summary-section" id="summary">
-    <div class="container">
-      <div class="section-header">
-        <h2 class="section-title">Summary</h2>
-        <p class="section-subtitle">Key takeaways from each topic</p>
-      </div>
-      <div class="summary-grid">
-        <div class="summary-card">
-          <div class="summary-num">01</div>
-          <h3>Prime Numbers</h3>
-          <p>The Sieve of Eratosthenes runs in <strong>O(n log log n)</strong> and remains the most practical algorithm for bulk prime finding. Every integer factors uniquely into primes — the bedrock of number theory.</p>
-          <div class="summary-tags">
-            <span class="tag">Sieve</span>
-            <span class="tag">Factorization</span>
-            <span class="tag">Cryptography</span>
-          </div>
-        </div>
-        <div class="summary-card">
-          <div class="summary-num">02</div>
-          <h3>GCD &amp; LCM</h3>
-          <p>The Euclidean algorithm computes GCD in <strong>O(log min(a,b))</strong> steps. Combined with Bézout's Identity, it underpins the Extended Euclidean algorithm used in RSA key generation.</p>
-          <div class="summary-tags">
-            <span class="tag">Euclidean</span>
-            <span class="tag">Bézout</span>
-            <span class="tag">RSA</span>
-          </div>
-        </div>
-        <div class="summary-card">
-          <div class="summary-num">03</div>
-          <h3>Modular Arithmetic</h3>
-          <p>Modular arithmetic enables safe computation over large numbers. Fermat's Little Theorem (<strong>a<sup>p-1</sup>≡1 mod p</strong>) powers Miller-Rabin primality tests and modular inverse computation.</p>
-          <div class="summary-tags">
-            <span class="tag">Congruence</span>
-            <span class="tag">Fermat</span>
-            <span class="tag">Encryption</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
+          <h3 style="margin-top:1.25rem">Common Number Bases</h3>
+          <table class="info-table">
+            <thead>
+              <tr><th>Base</th><th>Name</th><th>Digits</th><th>26 in this base</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>2</td><td>Binary</td><td>0, 1</td><td>11010</td></tr>
+              <tr><td>8</td><td>Octal</td><td>0 – 7</td><td>32</td></tr>
+              <tr><td>10</td><td>Decimal</td><td>0 – 9</td><td>26</td></tr>
+              <tr><td>16</td><td>Hexadecimal</td><td>0 – 9, A – F</td><td>1A</td></tr>
+            </tbody>
+          </table>
 
-  <!-- ===== FOOTER ===== -->
+          <h3 style="margin-top:1.25rem">How to Convert: Decimal → Base b</h3>
+          <p>Repeatedly divide by b. Read the remainders from <strong>bottom to top</strong>.</p>
+          <div class="formula-box" style="margin-top:0.5rem">
+            26 ÷ 2 = 13 remainder <strong>0</strong><br>
+            13 ÷ 2 = 6 &nbsp;remainder <strong>1</strong><br>
+            6 &nbsp;÷ 2 = 3 &nbsp;remainder <strong>0</strong><br>
+            3 &nbsp;÷ 2 = 1 &nbsp;remainder <strong>1</strong><br>
+            1 &nbsp;÷ 2 = 0 &nbsp;remainder <strong>1</strong><br>
+            → 26<sub>(10)</sub> = 11010<sub>(2)</sub>
+          </div>
+        </div>
+
+        <!-- Decimal to Other Bases -->
+        <div class="card">
+          <h3>Decimal → Binary / Octal / Hexadecimal</h3>
+          <p>Enter a decimal number to see it converted to other bases, with step-by-step working.</p>
+          <div class="controls-row">
+            <div class="control-group">
+              <label for="base-dec-input">Decimal number:</label>
+              <input type="number" id="base-dec-input" value="26" min="0" max="65535" class="input-field" />
+            </div>
+            <button class="btn" id="base-convert-btn">Convert</button>
+          </div>
+          <div id="base-dec-result"></div>
+        </div>
+
+        <!-- Any Base to Decimal -->
+        <div class="card">
+          <h3>Any Base → Decimal</h3>
+          <p>Enter a number in any base (2–16) and see it converted to decimal, with positional value breakdown.</p>
+          <div class="controls-row">
+            <div class="control-group">
+              <label for="base-num-input">Number:</label>
+              <input type="text" id="base-num-input" value="11010" class="input-field" style="width:120px" />
+            </div>
+            <div class="control-group">
+              <label for="base-from-input">From base:</label>
+              <input type="number" id="base-from-input" value="2" min="2" max="16" class="input-field input-sm" />
+            </div>
+            <button class="btn" id="base-to-dec-btn">Convert to Decimal</button>
+          </div>
+          <div id="base-to-dec-result"></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===== SECTION 3: PRIME NUMBERS ===== -->
+    <section class="section" id="primes">
+      <div class="container">
+        <div class="section-heading">
+          <span class="section-num">03</span>
+          <h2>Prime Numbers</h2>
+        </div>
+
+        <!-- Theory -->
+        <div class="card theory-card">
+          <h3>Definition</h3>
+          <p>
+            A <strong>prime number</strong> is a natural number greater than 1 whose only positive divisors are 1 and itself.
+            A number greater than 1 that is not prime is called <strong>composite</strong>.
+          </p>
+          <p style="margin-top:0.5rem">
+            <strong>Primes:</strong> 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, ...<br>
+            <strong>Composites:</strong> 4 = 2×2, &nbsp; 6 = 2×3, &nbsp; 9 = 3×3, &nbsp; 15 = 3×5, ...
+          </p>
+          <div class="formula-box" style="margin-top:0.75rem">
+            p is prime &nbsp;⟺&nbsp; p &gt; 1 &nbsp;and&nbsp; its only divisors are 1 and p
+          </div>
+
+          <h3 style="margin-top:1.25rem">Fundamental Theorem of Arithmetic</h3>
+          <p>
+            Every integer greater than 1 can be written as a product of prime numbers in exactly one way (ignoring order).
+            This unique product is called the <strong>prime factorization</strong>.
+          </p>
+          <div class="formula-box" style="margin-top:0.5rem">
+            360 = 2³ × 3² × 5 &nbsp;&nbsp; (unique — no other prime factorization exists for 360)
+          </div>
+
+          <h3 style="margin-top:1.25rem">Sieve of Eratosthenes</h3>
+          <p>A simple ancient algorithm to find all primes up to a given limit:</p>
+          <ol class="steps-list">
+            <li>Write all numbers from 2 to n.</li>
+            <li>Starting from 2 (the first prime), cross out all multiples of 2 (4, 6, 8, …).</li>
+            <li>Move to the next uncrossed number (3). Cross out all its multiples (9, 15, …).</li>
+            <li>Repeat until you reach √n. All remaining uncrossed numbers are prime.</li>
+          </ol>
+        </div>
+
+        <!-- Sieve of Eratosthenes -->
+        <div class="card">
+          <h3>Sieve of Eratosthenes — Interactive</h3>
+          <p>Set a limit and run the sieve to see which numbers are prime (blue) and which are composite (crossed out).</p>
+          <div class="controls-row">
+            <div class="control-group">
+              <label for="sieve-limit">Find primes up to:</label>
+              <input type="number" id="sieve-limit" value="50" min="10" max="150" class="input-field" />
+            </div>
+            <div class="control-group">
+              <label for="sieve-speed">Speed:</label>
+              <div class="slider-row">
+                <span>Slow</span>
+                <input type="range" id="sieve-speed" min="1" max="10" value="5" class="slider" />
+                <span>Fast</span>
+              </div>
+            </div>
+            <div class="btn-group">
+              <button class="btn" id="sieve-run-btn">&#9654; Run</button>
+              <button class="btn btn-outline" id="sieve-step-btn">Step →</button>
+              <button class="btn btn-outline" id="sieve-reset-btn">↺ Reset</button>
+            </div>
+          </div>
+          <div class="sieve-legend" id="sieve-legend">
+            <span class="legend-item"><span class="legend-dot legend-prime"></span>Prime</span>
+            <span class="legend-item"><span class="legend-dot legend-composite"></span>Composite</span>
+            <span class="legend-item"><span class="legend-dot legend-current"></span>Current prime</span>
+            <span class="legend-item"><span class="legend-dot legend-default"></span>Unchecked</span>
+          </div>
+          <div class="sieve-grid" id="sieve-grid"></div>
+          <div id="sieve-result"></div>
+        </div>
+
+        <!-- Prime Factorization -->
+        <div class="card">
+          <h3>Prime Factorization</h3>
+          <p>Enter any number to see its unique prime factorization, with a step-by-step division breakdown.</p>
+          <div class="controls-row">
+            <div class="control-group">
+              <label for="factor-input">Number:</label>
+              <input type="number" id="factor-input" value="360" min="2" max="100000" class="input-field" />
+            </div>
+            <button class="btn" id="factor-btn">Factorize</button>
+          </div>
+          <div id="factor-result"></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SUMMARY -->
+    <section class="section summary-section">
+      <div class="container">
+        <h2 class="summary-title">Summary</h2>
+        <div class="summary-grid">
+          <div class="summary-card">
+            <div class="summary-num">01</div>
+            <h3>Divisibility</h3>
+            <p>
+              a | b means b = k × a for some integer k (b divides by a with no remainder).
+              Every number has a set of divisors, and divisibility rules give us quick shortcuts.
+            </p>
+          </div>
+          <div class="summary-card">
+            <div class="summary-num">02</div>
+            <h3>Base Expansion</h3>
+            <p>
+              Numbers can be represented in any base. Each digit's position represents a power of the base.
+              Converting between bases uses repeated division (decimal → base) or positional sums (base → decimal).
+            </p>
+          </div>
+          <div class="summary-card">
+            <div class="summary-num">03</div>
+            <h3>Prime Numbers</h3>
+            <p>
+              Primes are the multiplicative building blocks of all integers. The Fundamental Theorem of Arithmetic
+              guarantees every integer has a unique prime factorization. The Sieve of Eratosthenes finds them efficiently.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
   <footer class="footer">
     <div class="container">
-      <div class="footer-inner">
-        <div class="footer-brand">
-          <span class="logo-icon">∑</span>
-          <strong>Number Theory Visualizer</strong>
-        </div>
-        <div class="footer-info">
-          <p>Discrete Mathematics Assignment &mdash; Number Theory</p>
-          <p class="footer-sub">Interactive visualizations for academic learning</p>
-        </div>
-        <div class="footer-topics">
-          <a href="#primes">Primes</a>
-          <a href="#gcd">GCD &amp; LCM</a>
-          <a href="#modular">Modular Arithmetic</a>
-        </div>
-      </div>
-      <div class="footer-bottom">
-        <p>&copy; 2026 Number Theory Visualizer. Built for Discrete Mathematics.</p>
-      </div>
+      <p>Number Theory &mdash; Discrete Mathematics</p>
     </div>
   </footer>
 

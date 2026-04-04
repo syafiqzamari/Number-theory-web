@@ -1,65 +1,252 @@
-/* ============================================================
-   Number Theory Visualizer — script.js
-   ============================================================ */
-
 'use strict';
 
-/* ── Utilities ─────────────────────────────────────────────── */
+/* ============================================================
+   UTILITIES
+   ============================================================ */
 
-const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
-
-function getSpeed() {
-  const v = parseInt(document.getElementById('sieve-speed').value, 10);
-  // speed 1 → 600ms, speed 10 → 30ms
-  return Math.round(600 - (v - 1) * 63.3);
-}
+const HEX_DIGITS = '0123456789ABCDEF';
 
 function clamp(n, lo, hi) { return Math.max(lo, Math.min(hi, n)); }
 
-/* ── Navbar ─────────────────────────────────────────────────── */
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-(function initNav() {
-  const navbar   = document.getElementById('navbar');
-  const hamburger = document.getElementById('hamburger');
-  const navLinks  = document.getElementById('nav-links');
-
-  // Scroll effect
-  window.addEventListener('scroll', () => {
-    navbar.classList.toggle('scrolled', window.scrollY > 20);
-  }, { passive: true });
-
-  // Hamburger toggle
-  hamburger.addEventListener('click', () => {
-    const open = navLinks.classList.toggle('open');
-    hamburger.classList.toggle('open', open);
-    hamburger.setAttribute('aria-expanded', open);
-  });
-
-  // Close mobile nav on link click
-  navLinks.querySelectorAll('a').forEach(a => {
-    a.addEventListener('click', () => {
-      navLinks.classList.remove('open');
-      hamburger.classList.remove('open');
-    });
-  });
-})();
+function getSieveSpeed() {
+  const v = parseInt(document.getElementById('sieve-speed').value, 10);
+  return Math.round(600 - (v - 1) * 63.3); // speed 1 → 600ms, speed 10 → 30ms
+}
 
 /* ============================================================
-   SECTION 01 — PRIME NUMBERS
+   SECTION 1 — DIVISIBILITY
    ============================================================ */
 
-/* ── Sieve State ─────────────────────────────────────────────── */
+function findDivisors() {
+  const n = parseInt(document.getElementById('div-num').value, 10);
+  const el = document.getElementById('div-result');
+
+  if (isNaN(n) || n < 1 || n > 10000) {
+    el.innerHTML = '<p style="color:#b91c1c;margin-top:0.5rem">Please enter a number between 1 and 10,000.</p>';
+    return;
+  }
+
+  const divisors = [];
+  for (let i = 1; i <= n; i++) {
+    if (n % i === 0) divisors.push(i);
+  }
+
+  const chips = divisors
+    .map(d => `<span class="divisor-chip">${d}</span>`)
+    .join('');
+
+  el.innerHTML = `
+    <div class="result-box" style="margin-top:0.5rem">
+      <p style="margin-bottom:0.5rem"><strong>Divisors of ${n}:</strong></p>
+      <div class="divisor-chips">${chips}</div>
+      <p style="margin-top:0.4rem;font-size:0.85rem;color:#6b7280">
+        ${n} has <strong>${divisors.length}</strong> divisor${divisors.length !== 1 ? 's' : ''}.
+        ${divisors.length === 2 ? `<strong>${n} is prime.</strong>` : ''}
+      </p>
+    </div>`;
+}
+
+function checkDivides() {
+  const a = parseInt(document.getElementById('div-a').value, 10);
+  const b = parseInt(document.getElementById('div-b').value, 10);
+  const el = document.getElementById('div-check-result');
+
+  if (isNaN(a) || isNaN(b) || a < 1 || b < 1) {
+    el.innerHTML = '<p style="color:#b91c1c;margin-top:0.5rem">Please enter positive integers for a and b.</p>';
+    return;
+  }
+
+  const remainder = b % a;
+  const k = Math.floor(b / a);
+  const divides = remainder === 0;
+
+  if (divides) {
+    el.innerHTML = `
+      <div class="result-box result-ok" style="margin-top:0.5rem">
+        <strong>${a} | ${b} &nbsp;✓</strong><br>
+        ${b} = <strong>${k}</strong> × ${a} + 0<br>
+        The remainder is 0, so ${a} divides ${b}.
+      </div>`;
+  } else {
+    el.innerHTML = `
+      <div class="result-box result-fail" style="margin-top:0.5rem">
+        <strong>${a} ∤ ${b} &nbsp;✗</strong><br>
+        ${b} = <strong>${k}</strong> × ${a} + <strong>${remainder}</strong><br>
+        The remainder is ${remainder} ≠ 0, so ${a} does not divide ${b}.
+      </div>`;
+  }
+}
+
+document.getElementById('div-find-btn').addEventListener('click', findDivisors);
+document.getElementById('div-check-btn').addEventListener('click', checkDivides);
+
+/* ============================================================
+   SECTION 2 — BASE EXPANSION
+   ============================================================ */
+
+function decimalToBase(n, base) {
+  if (n === 0) return { result: '0', steps: [] };
+  const steps = [];
+  let num = n;
+  while (num > 0) {
+    const remainder = num % base;
+    const quotient  = Math.floor(num / base);
+    steps.push({ dividend: num, quotient, remainder });
+    num = quotient;
+  }
+  const result = steps.map(s => HEX_DIGITS[s.remainder]).reverse().join('');
+  return { result, steps };
+}
+
+function buildStepsTable(n, base, data) {
+  if (data.steps.length === 0) return '<p style="font-size:0.85rem;margin-top:0.4rem">0 in any base is 0.</p>';
+  let rows = data.steps.map(s => `
+    <tr>
+      <td>${s.dividend} ÷ ${base}</td>
+      <td>= ${s.quotient}</td>
+      <td>remainder <span class="rem-highlight">${s.remainder}</span></td>
+    </tr>`).join('');
+
+  return `
+    <p style="font-size:0.85rem;margin-bottom:0.4rem">
+      Divide repeatedly by ${base}; read remainders <strong>bottom to top</strong>:
+    </p>
+    <table class="steps-table">${rows}</table>
+    <p style="font-size:0.85rem;margin-top:0.5rem">
+      Remainders bottom-to-top: <strong style="font-family:monospace">${data.result}</strong>
+    </p>`;
+}
+
+function convertFromDecimal() {
+  const n = parseInt(document.getElementById('base-dec-input').value, 10);
+  const el = document.getElementById('base-dec-result');
+
+  if (isNaN(n) || n < 0 || n > 65535) {
+    el.innerHTML = '<p style="color:#b91c1c;margin-top:0.5rem">Please enter a number between 0 and 65535.</p>';
+    return;
+  }
+
+  const bin = decimalToBase(n, 2);
+  const oct = decimalToBase(n, 8);
+  const hex = decimalToBase(n, 16);
+
+  el.innerHTML = `
+    <div class="result-box" style="margin-top:0.5rem">
+      <table class="base-table">
+        <thead>
+          <tr><th>Base</th><th>Name</th><th>Result</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>2</td><td>Binary</td>
+            <td><span class="base-result-val">${bin.result}</span></td>
+          </tr>
+          <tr>
+            <td>8</td><td>Octal</td>
+            <td><span class="base-result-val">${oct.result}</span></td>
+          </tr>
+          <tr>
+            <td>16</td><td>Hexadecimal</td>
+            <td><span class="base-result-val">${hex.result.toUpperCase()}</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <details class="steps-detail">
+        <summary>Show binary conversion steps</summary>
+        ${buildStepsTable(n, 2, bin)}
+      </details>
+      <details class="steps-detail" style="margin-top:0.5rem">
+        <summary>Show octal conversion steps</summary>
+        ${buildStepsTable(n, 8, oct)}
+      </details>
+      <details class="steps-detail" style="margin-top:0.5rem">
+        <summary>Show hexadecimal conversion steps</summary>
+        ${buildStepsTable(n, 16, hex)}
+      </details>
+    </div>`;
+}
+
+function convertToDecimal() {
+  const raw  = document.getElementById('base-num-input').value.trim().toUpperCase();
+  const base = parseInt(document.getElementById('base-from-input').value, 10);
+  const el   = document.getElementById('base-to-dec-result');
+
+  if (isNaN(base) || base < 2 || base > 16) {
+    el.innerHTML = '<p style="color:#b91c1c;margin-top:0.5rem">Base must be between 2 and 16.</p>';
+    return;
+  }
+
+  if (!raw) {
+    el.innerHTML = '<p style="color:#b91c1c;margin-top:0.5rem">Please enter a number.</p>';
+    return;
+  }
+
+  for (const ch of raw) {
+    const val = HEX_DIGITS.indexOf(ch);
+    if (val === -1 || val >= base) {
+      el.innerHTML = `<p style="color:#b91c1c;margin-top:0.5rem">Invalid digit "<strong>${ch}</strong>" for base ${base}.</p>`;
+      return;
+    }
+  }
+
+  // Build positional table and compute total
+  const len = raw.length;
+  let total = 0;
+  let headerCells = '', digitCells = '', powerCells = '', valueCells = '';
+
+  for (let i = 0; i < len; i++) {
+    const digit = HEX_DIGITS.indexOf(raw[i]);
+    const power = len - 1 - i;
+    const contribution = digit * Math.pow(base, power);
+    total += contribution;
+
+    headerCells += `<th>Position ${power}</th>`;
+    digitCells  += `<td style="font-weight:700">${raw[i]}</td>`;
+    powerCells  += `<td>${base}<sup>${power}</sup></td>`;
+    valueCells  += `<td style="color:var(--blue);font-weight:600">${digit} × ${Math.pow(base, power)} = ${contribution}</td>`;
+  }
+
+  el.innerHTML = `
+    <div class="result-box" style="margin-top:0.5rem">
+      <p style="margin-bottom:0.6rem">
+        <strong>${raw}<sub>(${base})</sub> = ${total}<sub>(10)</sub></strong>
+      </p>
+      <div style="overflow-x:auto">
+        <table class="position-table">
+          <thead><tr>${headerCells}</tr></thead>
+          <tbody>
+            <tr>${digitCells}</tr>
+            <tr>${powerCells}</tr>
+            <tr>${valueCells}</tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin-top:0.6rem;font-size:0.85rem">
+        Sum of all positional values = <strong>${total}</strong>
+      </p>
+    </div>`;
+}
+
+document.getElementById('base-convert-btn').addEventListener('click', convertFromDecimal);
+document.getElementById('base-to-dec-btn').addEventListener('click', convertToDecimal);
+
+/* ============================================================
+   SECTION 3 — PRIME NUMBERS  (Sieve)
+   ============================================================ */
+
 const Sieve = {
-  steps      : [],   // Array of { prime, multiples[] }
-  stepIndex  : 0,
-  limit      : 50,
-  cancelled  : false,
-  running    : false,
-  // composite[i] = true if marked composite
-  composite  : [],
+  steps    : [],
+  stepIndex: 0,
+  limit    : 50,
+  composite: [],
+  running  : false,
+  cancelled: false,
 };
 
-function computeSieveSteps(limit) {
+function computeSieve(limit) {
   const composite = new Array(limit + 1).fill(false);
   const steps = [];
   for (let p = 2; p * p <= limit; p++) {
@@ -74,20 +261,9 @@ function computeSieveSteps(limit) {
   return { steps, composite };
 }
 
-function initSieveGrid() {
-  const limit  = clamp(parseInt(document.getElementById('sieve-limit').value, 10) || 50, 10, 200);
-  Sieve.limit  = limit;
-  Sieve.cancelled = false;
-  Sieve.running   = false;
-  Sieve.stepIndex = 0;
-
-  const { steps, composite } = computeSieveSteps(limit);
-  Sieve.steps     = steps;
-  Sieve.composite = composite;
-
+function buildSieveGrid(limit) {
   const grid = document.getElementById('sieve-grid');
   grid.innerHTML = '';
-
   for (let i = 2; i <= limit; i++) {
     const cell = document.createElement('div');
     cell.className = 'grid-cell';
@@ -95,32 +271,16 @@ function initSieveGrid() {
     cell.textContent = i;
     grid.appendChild(cell);
   }
-
-  document.getElementById('primes-found').innerHTML = '';
-  updateSieveButtons(false);
+  document.getElementById('sieve-result').innerHTML = '';
 }
 
-function getCellEl(n) { return document.getElementById(`cell-${n}`); }
+function cell(n) { return document.getElementById(`cell-${n}`); }
 
-function applyStepToGrid(stepIdx, instant = false) {
-  const step = Sieve.steps[stepIdx];
-  if (!step) return;
-
-  const primeCell = getCellEl(step.prime);
-  if (primeCell) primeCell.className = 'grid-cell cell-prime';
-
-  step.multiples.forEach(m => {
-    const c = getCellEl(m);
-    if (c) c.className = 'grid-cell cell-composite';
-  });
-}
-
-function finalizeGrid() {
-  const limit = Sieve.limit;
-  const composite = Sieve.composite;
+function finalizeSieve() {
+  const { limit, composite } = Sieve;
   const primes = [];
   for (let i = 2; i <= limit; i++) {
-    const c = getCellEl(i);
+    const c = cell(i);
     if (!c) continue;
     if (!composite[i]) {
       c.className = 'grid-cell cell-prime';
@@ -129,639 +289,180 @@ function finalizeGrid() {
       c.className = 'grid-cell cell-composite';
     }
   }
-  showFoundPrimes(primes);
+  document.getElementById('sieve-result').innerHTML = `
+    <div class="result-box" style="margin-top:0.5rem">
+      <strong>Found ${primes.length} prime${primes.length !== 1 ? 's' : ''} up to ${limit}:</strong><br>
+      <span style="font-size:0.85rem;line-height:1.8">${primes.join(', ')}</span>
+    </div>`;
 }
 
-function showFoundPrimes(primes) {
-  const el = document.getElementById('primes-found');
-  if (primes.length === 0) { el.innerHTML = ''; return; }
-  el.innerHTML = `<strong>Found ${primes.length} prime${primes.length !== 1 ? 's' : ''}:</strong> ${primes.join(', ')}`;
+function initSieve() {
+  const limit = clamp(parseInt(document.getElementById('sieve-limit').value, 10) || 50, 10, 150);
+  Sieve.limit    = limit;
+  Sieve.cancelled = false;
+  Sieve.running   = false;
+  Sieve.stepIndex = 0;
+
+  const { steps, composite } = computeSieve(limit);
+  Sieve.steps     = steps;
+  Sieve.composite = composite;
+
+  buildSieveGrid(limit);
+  setSieveButtons(false);
 }
 
-function updateSieveButtons(running) {
-  document.getElementById('sieve-run').disabled  = running;
-  document.getElementById('sieve-step').disabled = running;
+function setSieveButtons(running) {
+  document.getElementById('sieve-run-btn').disabled  = running;
+  document.getElementById('sieve-step-btn').disabled = running;
 }
 
-/* Animate full sieve */
 async function animateSieve() {
   Sieve.cancelled = false;
   Sieve.running   = true;
-  updateSieveButtons(true);
+  setSieveButtons(true);
 
-  const steps = Sieve.steps;
-  const limit = Sieve.limit;
-
-  for (let si = 0; si < steps.length; si++) {
+  for (let si = 0; si < Sieve.steps.length; si++) {
     if (Sieve.cancelled) break;
-
-    const step = steps[si];
+    const step = Sieve.steps[si];
 
     // Highlight current prime
-    const primeCell = getCellEl(step.prime);
-    if (primeCell) primeCell.className = 'grid-cell cell-current';
+    const pc = cell(step.prime);
+    if (pc) pc.className = 'grid-cell cell-current';
+    await sleep(getSieveSpeed());
+    if (Sieve.cancelled) { if (pc) pc.className = 'grid-cell cell-prime'; break; }
+    if (pc) pc.className = 'grid-cell cell-prime';
 
-    await sleep(getSpeed());
-    if (Sieve.cancelled) { if (primeCell) primeCell.className = 'grid-cell cell-prime'; break; }
-
-    if (primeCell) primeCell.className = 'grid-cell cell-prime';
-
-    // Strike out multiples
+    // Strike multiples
     for (let mi = 0; mi < step.multiples.length; mi++) {
       if (Sieve.cancelled) break;
-      const m = step.multiples[mi];
-      const c = getCellEl(m);
+      const c = cell(step.multiples[mi]);
       if (c) c.className = 'grid-cell cell-composite';
-      if (mi % 3 === 0) await sleep(Math.max(15, getSpeed() / 4));
+      if (mi % 3 === 0) await sleep(Math.max(15, getSieveSpeed() / 4));
     }
 
-    if (Sieve.cancelled) break;
-    Sieve.stepIndex = si + 1;
-    await sleep(Math.max(20, getSpeed() / 2));
+    if (!Sieve.cancelled) {
+      Sieve.stepIndex = si + 1;
+      await sleep(Math.max(20, getSieveSpeed() / 2));
+    }
   }
 
-  if (!Sieve.cancelled) finalizeGrid();
-
+  if (!Sieve.cancelled) finalizeSieve();
   Sieve.running = false;
-  updateSieveButtons(false);
+  setSieveButtons(false);
 }
 
-/* Manual step-through */
 function stepSieve() {
-  if (Sieve.stepIndex >= Sieve.steps.length) {
-    finalizeGrid();
-    return;
-  }
-  applyStepToGrid(Sieve.stepIndex, true);
+  if (Sieve.stepIndex >= Sieve.steps.length) { finalizeSieve(); return; }
+  const step = Sieve.steps[Sieve.stepIndex];
+  const pc = cell(step.prime);
+  if (pc) pc.className = 'grid-cell cell-prime';
+  step.multiples.forEach(m => {
+    const c = cell(m);
+    if (c) c.className = 'grid-cell cell-composite';
+  });
   Sieve.stepIndex++;
-
-  // After last step collect primes
-  if (Sieve.stepIndex >= Sieve.steps.length) finalizeGrid();
+  if (Sieve.stepIndex >= Sieve.steps.length) finalizeSieve();
 }
 
-/* Wire sieve buttons */
-document.getElementById('sieve-run').addEventListener('click', () => {
-  initSieveGrid();
+document.getElementById('sieve-run-btn').addEventListener('click', () => {
+  initSieve();
   animateSieve();
 });
 
-document.getElementById('sieve-step').addEventListener('click', () => {
-  if (Sieve.stepIndex === 0) initSieveGrid();
+document.getElementById('sieve-step-btn').addEventListener('click', () => {
+  if (Sieve.stepIndex === 0) initSieve();
   if (!Sieve.running) stepSieve();
 });
 
-document.getElementById('sieve-reset').addEventListener('click', () => {
+document.getElementById('sieve-reset-btn').addEventListener('click', () => {
   Sieve.cancelled = true;
-  setTimeout(() => initSieveGrid(), 50);
+  setTimeout(initSieve, 50);
 });
 
-// Init on load
-document.addEventListener('DOMContentLoaded', () => { initSieveGrid(); });
+/* ============================================================
+   SECTION 3 — PRIME FACTORIZATION
+   ============================================================ */
 
-/* ── Prime Factorization ─────────────────────────────────────── */
-
-function primeFactors(n) {
-  const factors = [];
-  const steps   = [];
+function primeFactorize(n) {
+  const original = n;
+  const factors  = [];
+  const steps    = [];
   let d = 2;
   while (d * d <= n) {
     while (n % d === 0) {
       factors.push(d);
-      steps.push({ divisor: d, before: n, after: n / d });
+      steps.push({ dividend: n, divisor: d, result: Math.floor(n / d) });
       n = Math.floor(n / d);
     }
     d++;
   }
   if (n > 1) {
     factors.push(n);
-    steps.push({ divisor: n, before: n, after: 1 });
+    steps.push({ dividend: n, divisor: n, result: 1 });
   }
-  return { factors, steps };
+  return { original, factors, steps };
 }
 
-function renderFactorization(n) {
-  const { factors, steps } = primeFactors(n);
-  if (factors.length === 0) {
-    return '<p style="color:var(--danger)">Number must be ≥ 2.</p>';
+function factorize() {
+  const n  = parseInt(document.getElementById('factor-input').value, 10);
+  const el = document.getElementById('factor-result');
+
+  if (isNaN(n) || n < 2 || n > 100000) {
+    el.innerHTML = '<p style="color:#b91c1c;margin-top:0.5rem">Please enter a number between 2 and 100,000.</p>';
+    return;
   }
 
-  // Build compact representation
+  const { original, factors, steps } = primeFactorize(n);
+
+  // Build exponent form
   const countMap = {};
   factors.forEach(f => { countMap[f] = (countMap[f] || 0) + 1; });
+  const expForm = Object.entries(countMap)
+    .map(([p, e]) => e > 1 ? `${p}<sup>${e}</sup>` : `${p}`)
+    .join(' × ');
 
-  // Equation line
-  let eqParts = [];
-  for (const [p, exp] of Object.entries(countMap)) {
-    eqParts.push(exp > 1 ? `${p}<sup>${exp}</sup>` : `${p}`);
-  }
+  // Factor chips
+  const chips = factors
+    .map(f => `<span class="factor-chip">${f}</span>`)
+    .join('<span class="factor-op"> × </span>');
 
-  // Chips
-  const chips = factors.map(f => `<span class="factor-chip">${f}</span>`).join(
-    '<span class="factor-op">×</span>'
-  );
-
-  // Steps table
-  let tableRows = '';
-  let cur = parseInt(steps[0]?.before ?? n, 10);
-  for (const s of steps) {
-    tableRows += `
-      <div class="factor-step-row">
-        <span class="fsr-num">${s.before}</span>
-        <span class="fsr-div">÷ ${s.divisor}</span>
-        <span class="fsr-arrow">→</span>
-        <span class="fsr-result">${s.after}</span>
-      </div>`;
-  }
-
-  const originalN = parseInt(document.getElementById('factor-input').value, 10);
-
-  return `
-    <div class="factor-equation">${originalN} = ${eqParts.join(' × ')}</div>
-    <div class="factor-tree">${chips}</div>
-    <div class="factor-steps" style="margin-top:1rem">
-      <div class="factor-step-row" style="background:var(--primary);color:#fff;font-weight:700">
-        <span class="fsr-num">Number</span>
-        <span class="fsr-div">÷ Prime</span>
-        <span class="fsr-arrow"></span>
-        <span class="fsr-result">Result</span>
-      </div>
-      ${tableRows}
-    </div>`;
-}
-
-document.getElementById('factor-btn').addEventListener('click', () => {
-  const n = parseInt(document.getElementById('factor-input').value, 10);
-  const el = document.getElementById('factorization-result');
-  if (isNaN(n) || n < 2 || n > 10000) {
-    el.innerHTML = '<p style="color:var(--danger)">Please enter a number between 2 and 10,000.</p>';
-    return;
-  }
-  el.innerHTML = renderFactorization(n);
-});
-
-/* ============================================================
-   SECTION 02 — GCD & LCM
-   ============================================================ */
-
-function gcd(a, b) {
-  const steps = [];
-  while (b !== 0) {
-    const q = Math.floor(a / b);
-    const r = a % b;
-    steps.push({ a, b, q, r });
-    a = b;
-    b = r;
-  }
-  steps.push({ a, b: 0, q: null, r: null, final: true });
-  return { gcd: a, steps };
-}
-
-function lcm(a, b, g) { return (a / g) * b; }
-
-function buildGcdTable(steps) {
-  let rows = '';
-  steps.forEach((s, i) => {
-    if (s.final) {
-      rows += `<tr class="step-final step-hidden" data-idx="${i}">
-        <td>—</td>
-        <td colspan="3" style="color:var(--success);font-weight:700">
-          GCD = ${s.a}
-        </td>
-      </tr>`;
-    } else {
-      rows += `<tr class="step-hidden" data-idx="${i}">
-        <td>${i + 1}</td>
-        <td>${s.a}</td>
-        <td>${s.b}</td>
-        <td><strong>${s.a}</strong> = ${s.q} × <strong>${s.b}</strong> + ${s.r}</td>
-      </tr>`;
-    }
-  });
-
-  return `<table class="gcd-table">
-    <thead>
-      <tr>
-        <th>Step</th>
-        <th>a</th>
-        <th>b</th>
-        <th>Division</th>
-      </tr>
-    </thead>
-    <tbody>${rows}</tbody>
-  </table>`;
-}
-
-function showAllGcdSteps() {
-  document.querySelectorAll('.gcd-table tr.step-hidden').forEach(r => {
-    r.classList.remove('step-hidden');
-    r.classList.add('step-visible');
-  });
-}
-
-async function animateGcdSteps(steps) {
-  const rows = document.querySelectorAll('.gcd-table tr.step-hidden');
-  for (const row of rows) {
-    row.classList.remove('step-hidden');
-    row.classList.add('step-visible');
-    await sleep(480);
-  }
-}
-
-function renderGcdResult(a, b, g, l) {
-  const el = document.getElementById('gcd-result');
-  el.innerHTML = `
-    <div class="result-item">
-      <div class="result-label">Input a</div>
-      <div class="result-value">${a}</div>
-    </div>
-    <div class="result-item">
-      <div class="result-label">Input b</div>
-      <div class="result-value">${b}</div>
-    </div>
-    <div class="result-item">
-      <div class="result-label">GCD(a, b)</div>
-      <div class="result-value" style="color:var(--success)">${g}</div>
-    </div>
-    <div class="result-item">
-      <div class="result-label">LCM(a, b)</div>
-      <div class="result-value" style="color:var(--secondary)">${l}</div>
-    </div>`;
-}
-
-function renderGcdBars(a, b, g) {
-  const vis = document.getElementById('gcd-bar-vis');
-  vis.style.display = 'block';
-
-  const max = Math.max(a, b);
-  const pctA   = (a / max * 100).toFixed(1);
-  const pctB   = (b / max * 100).toFixed(1);
-  const pctGcdA = (g / a * 100).toFixed(1);
-  const pctGcdB = (g / b * 100).toFixed(1);
-
-  document.getElementById('bar-label-a').textContent   = `a = ${a}`;
-  document.getElementById('bar-label-b').textContent   = `b = ${b}`;
-  document.getElementById('bar-label-gcd').textContent = `gcd = ${g}`;
-
-  // Use rAF so CSS transitions fire
-  requestAnimationFrame(() => {
-    document.getElementById('bar-fill-a').style.width = pctA + '%';
-    document.getElementById('bar-fill-b').style.width = pctB + '%';
-    document.getElementById('bar-gcd-a').style.width  = pctGcdA + '%';
-    document.getElementById('bar-gcd-b').style.width  = pctGcdB + '%';
-  });
-}
-
-function runGcdCalc(animate) {
-  const a = parseInt(document.getElementById('gcd-a').value, 10);
-  const b = parseInt(document.getElementById('gcd-b').value, 10);
-  const container = document.getElementById('gcd-steps-container');
-
-  if (isNaN(a) || isNaN(b) || a < 1 || b < 1) {
-    container.innerHTML = '<p style="color:var(--danger);padding:0.5rem 0">Please enter two positive integers.</p>';
-    return;
-  }
-
-  const res = gcd(a, b);
-  const g = res.gcd;
-  const l = lcm(a, b, g);
-
-  container.innerHTML = buildGcdTable(res.steps);
-  renderGcdResult(a, b, g, l);
-  renderGcdBars(a, b, g);
-
-  if (animate) {
-    animateGcdSteps(res.steps);
-  } else {
-    showAllGcdSteps();
-  }
-}
-
-document.getElementById('gcd-calc').addEventListener('click', () => runGcdCalc(false));
-document.getElementById('gcd-animate').addEventListener('click', () => runGcdCalc(true));
-
-/* ============================================================
-   SECTION 03 — MODULAR ARITHMETIC
-   ============================================================ */
-
-/* ── Modular Clock ───────────────────────────────────────────── */
-
-function drawClock(n, value) {
-  const canvas = document.getElementById('mod-clock');
-  const dpr    = window.devicePixelRatio || 1;
-  const size   = 300;
-
-  canvas.width  = size * dpr;
-  canvas.height = size * dpr;
-  canvas.style.width  = size + 'px';
-  canvas.style.height = size + 'px';
-
-  const ctx = canvas.getContext('2d');
-  ctx.scale(dpr, dpr);
-
-  const cx = size / 2;
-  const cy = size / 2;
-  const R  = size / 2 - 30;
-
-  // Background
-  ctx.fillStyle = '#f8fafc';
-  ctx.beginPath();
-  ctx.arc(cx, cy, size / 2 - 2, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Outer circle
-  ctx.strokeStyle = '#e2e8f0';
-  ctx.lineWidth   = 2;
-  ctx.beginPath();
-  ctx.arc(cx, cy, R + 14, 0, Math.PI * 2);
-  ctx.stroke();
-
-  const result = ((value % n) + n) % n;
-
-  // Arc from 0 to result position
-  if (result !== 0) {
-    const startAngle = -Math.PI / 2;
-    const endAngle   = startAngle + (result / n) * Math.PI * 2;
-
-    const grad = ctx.createConicGradient
-      ? undefined  // fallback
-      : undefined;
-
-    ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    ctx.arc(cx, cy, R - 4, startAngle, endAngle);
-    ctx.closePath();
-    ctx.fillStyle = 'rgba(37,99,235,0.1)';
-    ctx.fill();
-
-    ctx.beginPath();
-    ctx.arc(cx, cy, R - 4, startAngle, endAngle);
-    ctx.strokeStyle = '#2563eb';
-    ctx.lineWidth   = 3;
-    ctx.stroke();
-  }
-
-  // Tick marks and labels
-  for (let i = 0; i < n; i++) {
-    const angle = (i / n) * Math.PI * 2 - Math.PI / 2;
-    const cos   = Math.cos(angle);
-    const sin   = Math.sin(angle);
-
-    // Tick
-    const tickInner = R - 8;
-    const tickOuter = R + 2;
-    ctx.beginPath();
-    ctx.moveTo(cx + cos * tickInner, cy + sin * tickInner);
-    ctx.lineTo(cx + cos * tickOuter, cy + sin * tickOuter);
-    ctx.strokeStyle = i === 0 ? '#1d4ed8' : '#cbd5e1';
-    ctx.lineWidth   = i === 0 ? 2.5 : 1.5;
-    ctx.stroke();
-
-    // Label
-    const labelR = R + 16;
-    const lx = cx + cos * labelR;
-    const ly = cy + sin * labelR;
-    ctx.fillStyle   = i === result ? '#1d4ed8' : (i === 0 ? '#94a3b8' : '#64748b');
-    ctx.font        = `${i === result ? '700' : '500'} ${n > 16 ? '9' : '11'}px ${getComputedStyle(document.body).fontFamily}`;
-    ctx.textAlign   = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(i, lx, ly);
-  }
-
-  // Center lines (spokes to result and 0)
-  ctx.beginPath();
-  const a0 = -Math.PI / 2;
-  ctx.moveTo(cx, cy);
-  ctx.lineTo(cx + Math.cos(a0) * (R - 4), cy + Math.sin(a0) * (R - 4));
-  ctx.strokeStyle = '#e2e8f0';
-  ctx.lineWidth   = 1.5;
-  ctx.stroke();
-
-  const aRes = (result / n) * Math.PI * 2 - Math.PI / 2;
-  ctx.beginPath();
-  ctx.moveTo(cx, cy);
-  ctx.lineTo(cx + Math.cos(aRes) * (R - 4), cy + Math.sin(aRes) * (R - 4));
-  ctx.strokeStyle = '#2563eb';
-  ctx.lineWidth   = 2.5;
-  ctx.stroke();
-
-  // Dot at result
-  const dotX = cx + Math.cos(aRes) * (R - 4);
-  const dotY = cy + Math.sin(aRes) * (R - 4);
-  ctx.beginPath();
-  ctx.arc(dotX, dotY, 7, 0, Math.PI * 2);
-  ctx.fillStyle = '#2563eb';
-  ctx.fill();
-  ctx.strokeStyle = '#fff';
-  ctx.lineWidth   = 2;
-  ctx.stroke();
-
-  // Center dot
-  ctx.beginPath();
-  ctx.arc(cx, cy, 4, 0, Math.PI * 2);
-  ctx.fillStyle = '#1e293b';
-  ctx.fill();
-
-  // Center label
-  ctx.fillStyle    = '#1e293b';
-  ctx.font         = `700 13px ${getComputedStyle(document.body).fontFamily}`;
-  ctx.textAlign    = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(`${value} mod ${n} = ${result}`, cx, cy - 38);
-}
-
-function updateClock() {
-  const n = clamp(parseInt(document.getElementById('clock-n').value, 10) || 12, 2, 24);
-  const a = parseInt(document.getElementById('clock-a').value, 10) || 0;
-  const result = ((a % n) + n) % n;
-  document.getElementById('clock-result-text').textContent = `${a} mod ${n} = ${result}`;
-  drawClock(n, a);
-}
-
-document.getElementById('clock-draw').addEventListener('click', updateClock);
-
-/* ── Modular Operations ──────────────────────────────────────── */
-
-function modPow(base, exp, mod) {
-  if (mod === 1) return 0;
-  let result = 1;
-  base = ((base % mod) + mod) % mod;
-  while (exp > 0) {
-    if (exp % 2 === 1) result = (result * base) % mod;
-    exp = Math.floor(exp / 2);
-    base = (base * base) % mod;
-  }
-  return result;
-}
-
-function calcModOps() {
-  const a = parseInt(document.getElementById('mod-a').value, 10);
-  const b = parseInt(document.getElementById('mod-b').value, 10);
-  const n = parseInt(document.getElementById('mod-n').value, 10);
-  const el = document.getElementById('mod-results');
-
-  if (isNaN(a) || isNaN(b) || isNaN(n) || n < 2) {
-    el.innerHTML = '<p style="color:var(--danger)">Please enter valid integers (n ≥ 2).</p>';
-    return;
-  }
-
-  const add  = ((a + b) % n + n) % n;
-  const sub  = ((a - b) % n + n) % n;
-  const mul  = ((a * b) % n + n) % n;
-  const pow  = modPow(a, b < 0 ? 0 : b, n);
+  // Steps table rows
+  const rows = steps.map(s => `
+    <tr>
+      <td>${s.dividend}</td>
+      <td>${s.divisor}</td>
+      <td>${s.result}</td>
+    </tr>`).join('');
 
   el.innerHTML = `
-    <div class="mod-result-card">
-      <div class="mod-op-label">(a + b) mod n</div>
-      <div class="mod-op-value">${add}</div>
-      <div class="mod-op-expr">(${a} + ${b}) mod ${n}</div>
-    </div>
-    <div class="mod-result-card">
-      <div class="mod-op-label">(a − b) mod n</div>
-      <div class="mod-op-value">${sub}</div>
-      <div class="mod-op-expr">(${a} − ${b}) mod ${n}</div>
-    </div>
-    <div class="mod-result-card">
-      <div class="mod-op-label">(a × b) mod n</div>
-      <div class="mod-op-value">${mul}</div>
-      <div class="mod-op-expr">(${a} × ${b}) mod ${n}</div>
-    </div>
-    <div class="mod-result-card">
-      <div class="mod-op-label">a^b mod n</div>
-      <div class="mod-op-value">${pow}</div>
-      <div class="mod-op-expr">${a}^${b >= 0 ? b : 0} mod ${n}</div>
+    <div class="result-box" style="margin-top:0.5rem">
+      <div class="factor-equation">${original} = ${expForm}</div>
+      <div class="factor-chips">${chips}</div>
+      <table class="factor-step-table">
+        <thead>
+          <tr><th>Divide</th><th>By (prime)</th><th>Result</th></tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
     </div>`;
 }
 
-document.getElementById('mod-calc').addEventListener('click', calcModOps);
-
-/* ── Fermat's Little Theorem ─────────────────────────────────── */
-
-function isPrime(n) {
-  if (n < 2) return false;
-  if (n === 2) return true;
-  if (n % 2 === 0) return false;
-  for (let i = 3; i * i <= n; i += 2) if (n % i === 0) return false;
-  return true;
-}
-
-function gcdSimple(a, b) {
-  while (b) { [a, b] = [b, a % b]; }
-  return a;
-}
-
-function verifyFermat() {
-  const a = parseInt(document.getElementById('fermat-a').value, 10);
-  const p = parseInt(document.getElementById('fermat-p').value, 10);
-  const el = document.getElementById('fermat-result');
-
-  if (isNaN(a) || isNaN(p) || a < 2 || p < 2) {
-    el.innerHTML = '<p style="color:var(--danger)">Please enter integers a ≥ 2 and p ≥ 2.</p>';
-    return;
-  }
-
-  const pPrime   = isPrime(p);
-  const g        = gcdSimple(a, p);
-  const coprimeOK = g === 1;
-
-  // Intermediate powers for display (only up to p-1=6 or so to keep it manageable)
-  const showSteps = (p - 1) <= 20;
-  let stepsHtml = '';
-
-  if (showSteps && pPrime && coprimeOK) {
-    stepsHtml = '<div class="fermat-steps">';
-    stepsHtml += `<div class="fermat-step"><strong>Given:</strong> a = ${a}, p = ${p}</div>`;
-    stepsHtml += `<div class="fermat-step"><strong>p is prime?</strong> ${pPrime ? '✓ Yes' : '✗ No'}</div>`;
-    stepsHtml += `<div class="fermat-step"><strong>gcd(a, p)?</strong> gcd(${a}, ${p}) = ${g} ${g === 1 ? '✓ coprime' : '✗ not coprime'}</div>`;
-    stepsHtml += `<div class="fermat-step" style="margin-top:0.4rem"><strong>Computing a^(p−1) mod p = ${a}^${p-1} mod ${p}:</strong></div>`;
-
-    // Show powers 1..p-1
-    let cur = 1;
-    for (let exp = 1; exp <= (p - 1); exp++) {
-      cur = (cur * a) % p;
-      const isLast = exp === p - 1;
-      stepsHtml += `<div class="fermat-step ${isLast ? 'highlight' : ''}">
-        &nbsp;&nbsp;&nbsp;${a}^${exp} mod ${p} = ${cur}${isLast ? ' ← a^(p−1) mod p' : ''}
-      </div>`;
-    }
-    stepsHtml += '</div>';
-  } else {
-    // Just show the result for large p
-    const res = modPow(a, p - 1, p);
-    stepsHtml = `<div class="fermat-steps">
-      <div class="fermat-step"><strong>a</strong> = ${a}, <strong>p</strong> = ${p}</div>
-      <div class="fermat-step"><strong>p is prime?</strong> ${pPrime ? '✓ Yes' : '✗ No'}</div>
-      <div class="fermat-step"><strong>gcd(${a}, ${p})</strong> = ${g} ${g === 1 ? '(coprime ✓)' : '(NOT coprime ✗)'}</div>
-      <div class="fermat-step highlight"><strong>${a}^(${p}−1) mod ${p}</strong> = ${a}^${p-1} mod ${p} = ${res}</div>
-    </div>`;
-  }
-
-  const result = modPow(a, p - 1, p);
-  let verdictClass, verdictText;
-
-  if (!pPrime) {
-    verdictClass = 'warn';
-    verdictText  = `⚠ p = ${p} is NOT prime — Fermat's Little Theorem does not apply.`;
-  } else if (!coprimeOK) {
-    verdictClass = 'warn';
-    verdictText  = `⚠ gcd(${a}, ${p}) = ${g} ≠ 1 — a and p must be coprime.`;
-  } else if (result === 1) {
-    verdictClass = 'success';
-    verdictText  = `✓ Verified! ${a}^(${p}−1) ≡ ${result} (mod ${p}) — Fermat's Little Theorem holds.`;
-  } else {
-    verdictClass = 'fail';
-    verdictText  = `✗ Result = ${result} ≠ 1 (mod ${p}) — something went wrong (check inputs).`;
-  }
-
-  el.innerHTML = stepsHtml + `<div class="fermat-verdict ${verdictClass}">${verdictText}</div>`;
-}
-
-document.getElementById('fermat-btn').addEventListener('click', verifyFermat);
+document.getElementById('factor-btn').addEventListener('click', factorize);
 
 /* ============================================================
-   DOMContentLoaded — init all interactive demos
+   INIT — run defaults on load
    ============================================================ */
 
 document.addEventListener('DOMContentLoaded', () => {
-  // Draw initial clock
-  updateClock();
+  // Divisibility
+  findDivisors();
+  checkDivides();
 
-  // Run initial factorization
-  document.getElementById('factor-btn').click();
+  // Base expansion
+  convertFromDecimal();
+  convertToDecimal();
 
-  // Run initial GCD calc
-  runGcdCalc(false);
-
-  // Run initial mod ops
-  calcModOps();
-
-  // Run initial Fermat
-  verifyFermat();
-
-  // Init sieve (already called above but ensure grid exists)
-  initSieveGrid();
+  // Primes
+  initSieve();
+  factorize();
 });
-
-/* ── Active nav link highlighting on scroll ──────────────────── */
-
-(function initScrollSpy() {
-  const sections = document.querySelectorAll('section[id]');
-  const links    = document.querySelectorAll('.nav-link');
-
-  const observer = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        const id = entry.target.id;
-        links.forEach(l => {
-          const href = l.getAttribute('href');
-          if (href === `#${id}`) {
-            l.style.color = '#fff';
-          } else if (!l.classList.contains('nav-cta')) {
-            l.style.color = '';
-          }
-        });
-      }
-    });
-  }, { rootMargin: `-${64}px 0px -60% 0px` });
-
-  sections.forEach(s => observer.observe(s));
-})();
